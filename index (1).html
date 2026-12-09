@@ -1,0 +1,1684 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Racha das Antigas - Controle Financeiro</title>
+    <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0e1722" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    :root[data-theme="dark"] {
+      --bg-body: #0e1722;
+      --bg-header: linear-gradient(180deg, #162333 0%, #0e1722 100%);
+      --bg-card: #162333;
+      --bg-input: #0e1722;
+      --bg-hover: #1d2d42;
+      --border-color: #283c56;
+      --gold: #d4af37;
+      --gold-text: #d4af37;
+      --gold-btn-text: #0e1722;
+      --green: #68b938;
+      --green-badge-bg: rgba(104, 185, 56, 0.2);
+      --green-badge-text: #8ce05a;
+      --text-main: #f4f6f8;
+      --text-muted: #94a3b8;
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.15);
+      --danger-text: #fca5a5;
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+
+      --exp-bg: linear-gradient(145deg, #121e2d 0%, #0b131d 100%);
+      --exp-text: #f4f6f8;
+      --exp-muted: #94a3b8;
+      --exp-border: #283c56;
+      --exp-box-bg: rgba(255, 255, 255, 0.04);
+      --exp-green: #8ce05a;
+      --exp-red: #fca5a5;
+      --exp-gold: #d4af37;
+    }
+
+    :root[data-theme="light"] {
+      --bg-body: #f1f5f9;
+      --bg-header: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      --bg-card: #ffffff;
+      --bg-input: #f8fafc;
+      --bg-hover: #f1f5f9;
+      --border-color: #cbd5e1;
+      --gold: #d4af37;
+      --gold-text: #9a7b1c;
+      --gold-btn-text: #0e1722;
+      --green: #4c9a21;
+      --green-badge-bg: rgba(76, 154, 33, 0.15);
+      --green-badge-text: #2d6a0d;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --danger: #dc2626;
+      --danger-bg: rgba(220, 38, 38, 0.1);
+      --danger-text: #b91c1c;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+
+      --exp-bg: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+      --exp-text: #0f172a;
+      --exp-muted: #475569;
+      --exp-border: #cbd5e1;
+      --exp-box-bg: #f1f5f9;
+      --exp-green: #2d6a0d;
+      --exp-red: #b91c1c;
+      --exp-gold: #9a7b1c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      padding-bottom: 40px;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    h1, h2, h3, .font-title {
+      font-family: 'Oswald', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    body:not(.is-admin) .admin-only {
+      display: none !important;
+    }
+
+    /* Header Responsivo */
+    header {
+      background: var(--bg-header);
+      border-bottom: 2px solid var(--gold);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 50px;
+      height: 50px;
+      object-fit: contain;
+      border-radius: 50%;
+      background: #0e1722;
+      border: 2px solid var(--gold);
+      padding: 2px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      color: var(--text-main);
+      line-height: 1.1;
+    }
+
+    .brand span {
+      font-size: 0.72rem;
+      color: var(--gold-text);
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      display: block;
+    }
+
+    .header-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mode-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-muted);
+    }
+
+    body.is-admin .mode-pill {
+      border-color: var(--green);
+      color: var(--green-badge-text);
+      background: var(--green-badge-bg);
+    }
+
+    .header-controls {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .header-controls input[type="month"] {
+      flex: 1;
+    }
+
+    @media (min-width: 768px) {
+      header {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 24px;
+      }
+      .header-controls {
+        width: auto;
+      }
+    }
+
+    /* Inputs e Botões */
+    input[type="month"], input[type="text"], input[type="number"], input[type="date"], input[type="email"], input[type="password"], select {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      outline: none;
+      min-height: 42px;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--gold);
+    }
+
+    .btn {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 42px;
+      transition: 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: var(--gold-btn-text);
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: #ffffff;
+    }
+
+    .btn-outline {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+    }
+
+    .btn-icon {
+      padding: 8px 10px;
+      min-height: 36px;
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      padding: 8px 10px;
+      min-height: 36px;
+    }
+
+    /* Layout Principal */
+    .container {
+      max-width: 1180px;
+      margin: 16px auto;
+      padding: 0 12px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+      gap: 8px;
+    }
+
+    .card-header h2 {
+      font-size: 1.1rem;
+      color: var(--gold-text);
+    }
+
+    /* Parâmetros */
+    .params-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .params-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .param-box label {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+
+    .param-box input {
+      width: 100%;
+      font-weight: 600;
+    }
+
+    /* Datas dos 4 Sábados */
+    .dates-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .dates-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .date-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .date-box.primary-date {
+      border-color: var(--gold);
+    }
+
+    .date-box label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--gold-text);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+
+    .date-box input[type="date"] {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 2px 0;
+      min-height: 30px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    /* Painel Financeiro em Cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 600px) {
+      .summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .summary-grid {
+        grid-template-columns: repeat(5, 1fr);
+      }
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--gold);
+      border-radius: 10px;
+      padding: 14px 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-card.green { border-left-color: var(--green); }
+    .stat-card.red { border-left-color: var(--danger); }
+    .stat-card.gold { border-left-color: var(--gold); }
+
+    .stat-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .stat-value {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.55rem;
+      margin-top: 2px;
+    }
+
+    .stat-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+
+    /* Colunas Principais */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 860px) {
+      .main-grid {
+        grid-template-columns: 1.2fr 1fr;
+      }
+    }
+
+    /* Formulários */
+    .form-stack {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .form-stack input[type="text"],
+    .form-stack input[type="number"] {
+      flex: 1 1 130px;
+    }
+
+    .form-stack select {
+      flex: 1 1 120px;
+    }
+
+    .form-stack button {
+      flex: 0 0 auto;
+    }
+
+    /* Lista de Jogadores e Despesas */
+    .player-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .player-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .player-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .player-num {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      width: 20px;
+      flex-shrink: 0;
+    }
+
+    .player-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .player-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .badge-status {
+      padding: 6px 10px;
+      border-radius: 20px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      border: none;
+      min-height: 32px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    body.is-admin .badge-status {
+      cursor: pointer;
+    }
+
+    .status-pago {
+      background: var(--green-badge-bg);
+      color: var(--green-badge-text);
+      border: 1px solid var(--green);
+    }
+
+    .status-pendente {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    /* Modais */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-card);
+      border: 2px solid var(--gold);
+      border-radius: 12px;
+      padding: 20px;
+      width: 100%;
+      max-width: 390px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-box h3 {
+      color: var(--gold-text);
+      font-size: 1.25rem;
+      margin-bottom: 12px;
+    }
+
+    .modal-field {
+      margin-bottom: 12px;
+    }
+
+    .modal-field label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .modal-field input,
+    .modal-field select {
+      width: 100%;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    /* Template Oculto para PNG */
+    #export-wrapper {
+      position: fixed;
+      left: -10000px;
+      top: 0;
+      width: 640px;
+      pointer-events: none;
+    }
+
+    #export-area {
+      width: 640px;
+      background: var(--exp-bg);
+      border: 3px solid #d4af37;
+      border-radius: 14px;
+      padding: 26px;
+      color: var(--exp-text);
+      font-family: 'Inter', sans-serif;
+    }
+
+    .export-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      border-bottom: 1px solid var(--exp-border);
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+    }
+
+    .export-logo {
+      width: 74px;
+      height: 74px;
+      object-fit: contain;
+      border-radius: 50%;
+      border: 2px solid #d4af37;
+      background: #0e1722;
+      flex-shrink: 0;
+    }
+
+    .export-title-block h3 {
+      color: var(--exp-gold);
+      font-size: 1.75rem;
+      line-height: 1.1;
+    }
+
+    .export-title-block p {
+      color: var(--green);
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .export-title-block small {
+      color: var(--exp-muted);
+      font-size: 0.8rem;
+      display: block;
+      margin-top: 3px;
+    }
+
+    .export-totals {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      background: var(--exp-box-bg);
+      border: 1px solid var(--exp-border);
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+
+    .export-totals div span {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--exp-muted);
+      font-weight: 700;
+    }
+
+    .export-totals div strong {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.15rem;
+    }
+
+    .export-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      font-size: 0.84rem;
+    }
+
+    .export-cols h4 {
+      color: var(--exp-gold);
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+      border-bottom: 1px solid var(--exp-border);
+      padding-bottom: 4px;
+    }
+
+    .export-list {
+      list-style: none;
+    }
+
+    .export-list li {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+      border-bottom: 1px dashed var(--exp-border);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-top">
+      <div class="brand">
+        <img src="logo.jpg" alt="Logo Racha das Antigas" class="brand-logo" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2280%22>🛡️</text></svg>'" />
+        <div>
+          <h1>RACHA DAS ANTIGAS</h1>
+          <span>RESENHA E BOLA • DESDE 2019</span>
+        </div>
+      </div>
+
+      <div class="header-top-actions">
+        <span class="mode-pill" id="modeBadge">CONSULTA</span>
+        <button class="btn btn-outline btn-icon" id="authBtn" onclick="abrirOuSairAuth()" title="Acesso Organizador">🔐</button>
+        <button class="btn btn-outline btn-icon" id="themeToggle" onclick="alternarTema()" title="Alternar Tema">☀️</button>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <input type="month" id="monthPicker" />
+      <button class="btn btn-gold admin-only" id="btnExportar" onclick="exportarPNG()">📸 Salvar PNG</button>
+    </div>
+  </header>
+
+  <div class="container">
+
+    <!-- Configurações e Datas (Exclusivo Organizador) -->
+    <div class="card admin-only">
+      <div class="card-header">
+        <h2>📅 Parâmetros & Sábados</h2>
+        <button class="btn btn-outline" style="padding: 6px 10px; min-height: 34px; font-size: 0.8rem;" onclick="resetarSabadosAutomaticos()">
+          ↻ 1º Sábado do Mês
+        </button>
+      </div>
+
+      <div class="params-grid">
+        <div class="param-box">
+          <label>Campo Fixo (R$)</label>
+          <input type="number" id="cfgCustoCampo" value="600" step="10" onchange="atualizarConfig()" />
+        </div>
+        <div class="param-box">
+          <label>Mensalidade (R$)</label>
+          <input type="number" id="cfgValorMensal" value="40" step="5" onchange="atualizarConfig()" />
+        </div>
+        <div class="param-box">
+          <label>Avulso / Dia (R$)</label>
+          <input type="number" id="cfgValorAvulso" value="8" step="1" onchange="atualizarConfig()" />
+        </div>
+        <div class="param-box">
+          <label>Vagas Fixas</label>
+          <input type="number" id="cfgLimiteFixos" value="15" onchange="atualizarConfig()" />
+        </div>
+      </div>
+
+      <div>
+        <label style="font-size: 0.75rem; color: var(--text-muted); display:block; margin-bottom:8px;">
+          Escolha o <strong>1º Sábado</strong> para preencher os outros 3 automaticamente (ou edite qualquer data):
+        </label>
+        <div class="dates-grid" id="datesContainer"></div>
+      </div>
+    </div>
+
+    <!-- Painel de Valores em Cards -->
+    <div class="summary-grid">
+      <div class="stat-card green">
+        <div class="stat-label">Arrecadado no Mês</div>
+        <div class="stat-value" id="resArrecadado">R$ 0,00</div>
+        <div class="stat-sub" id="resDetalheEntrada">Fixos: R$ 0,00 • Avulsos: R$ 0,00</div>
+      </div>
+
+      <div class="stat-card red">
+        <div class="stat-label">Total Gasto no Mês</div>
+        <div class="stat-value" id="resGastoTotal">R$ 600,00</div>
+        <div class="stat-sub" id="resDetalheSaida">Campo: R$ 600,00 • Extras: R$ 0,00</div>
+      </div>
+
+      <div class="stat-card" id="cardSaldoMes">
+        <div class="stat-label">Balanço do Mês</div>
+        <div class="stat-value" id="resSaldoMes">R$ 0,00</div>
+        <div class="stat-sub" id="resStatusMes">Arrecadado menos gastos</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">Caixa Anterior</div>
+        <div class="stat-value" id="resCaixaAnterior">R$ 0,00</div>
+        <div class="stat-sub">Saldo de meses anteriores</div>
+      </div>
+
+      <div class="stat-card gold" id="cardCaixaTotal">
+        <div class="stat-label">Total em Caixa</div>
+        <div class="stat-value" id="resCaixaTotal">R$ 0,00</div>
+        <div class="stat-sub">Acumulado até o mês</div>
+      </div>
+    </div>
+
+    <!-- Listas de Mensalistas, Avulsos e Despesas -->
+    <div class="main-grid">
+
+      <!-- Mensalistas -->
+      <div class="card">
+        <div class="card-header">
+          <h2>🛡️ Mensalistas (<span id="countFixos">0</span>/<span id="maxFixosLabel">15</span>)</h2>
+        </div>
+
+        <form class="form-stack admin-only" onsubmit="adicionarMensalista(event)">
+          <input type="text" id="novoMensalistaNome" placeholder="NOME DO JOGADOR FIXO..." required />
+          <button type="submit" class="btn btn-green">+ Add</button>
+        </form>
+
+        <div class="player-list" id="listaMensalistas"></div>
+      </div>
+
+      <!-- Coluna Direita: Avulsos + Despesas -->
+      <div style="display: grid; gap: 16px; align-content: start;">
+
+        <!-- Avulsos / Substitutos -->
+        <div class="card">
+          <div class="card-header">
+            <h2>⚡ Avulsos / Substitutos</h2>
+          </div>
+
+          <form class="form-stack admin-only" onsubmit="adicionarAvulso(event)">
+            <input type="text" id="novoAvulsoNome" placeholder="NOME DO AVULSO..." required />
+            <select id="novoAvulsoData"></select>
+            <button type="submit" class="btn btn-gold">+ Lançar</button>
+          </form>
+
+          <div class="player-list" id="listaAvulsos"></div>
+        </div>
+
+        <!-- Despesas -->
+        <div class="card">
+          <div class="card-header">
+            <h2>🧾 Despesas (Campo & Extras)</h2>
+          </div>
+
+          <form class="form-stack admin-only" onsubmit="adicionarDespesa(event)">
+            <input type="text" id="novaDespesaDesc" placeholder="EX: BOLA, COLETES, REDE..." required />
+            <input type="number" id="novaDespesaValor" placeholder="Valor R$" step="0.01" min="0.01" required />
+            <button type="submit" class="btn btn-danger" style="min-height: 42px; font-weight: 700;">+ Despesa</button>
+          </form>
+
+          <div class="player-list" id="listaDespesas"></div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Modal de Login -->
+  <div class="modal-backdrop" id="loginModal">
+    <div class="modal-box">
+      <h3>🔐 Acesso do Organizador</h3>
+      <form onsubmit="fazerLogin(event)">
+        <div class="modal-field">
+          <label>E-mail</label>
+          <input type="email" id="loginEmail" required autocomplete="username" />
+        </div>
+        <div class="modal-field">
+          <label>Senha</label>
+          <input type="password" id="loginSenha" required autocomplete="current-password" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" onclick="fecharLoginModal()">Cancelar</button>
+          <button type="submit" class="btn btn-gold" id="btnEntrarLogin">Entrar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal de Edição Completa (Avulso ou Despesa) -->
+  <div class="modal-backdrop" id="editModal">
+    <div class="modal-box">
+      <h3 id="editModalTitle">✏️ Editar Item</h3>
+      <form onsubmit="salvarEdicaoModal(event)">
+        <div class="modal-field">
+          <label id="editLabelNome">Nome / Descrição</label>
+          <input type="text" id="editInputNome" required />
+        </div>
+
+        <div class="modal-field" id="editCampoDataWrap">
+          <label>Data do Sábado</label>
+          <select id="editSelectData"></select>
+        </div>
+
+        <div class="modal-field">
+          <label>Valor (R$)</label>
+          <input type="number" id="editInputValor" step="0.01" min="0" required />
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" onclick="fecharEditModal()">Cancelar</button>
+          <button type="submit" class="btn btn-gold">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Área Oculta Exclusiva para Exportação PNG -->
+  <div id="export-wrapper">
+    <div id="export-area">
+      <div class="export-header">
+        <img src="logo.jpg" alt="Logo" class="export-logo" id="exportLogoImg" onerror="this.style.display='none'" />
+        <div class="export-title-block">
+          <h3>RACHA DAS ANTIGAS</h3>
+          <p id="expMesTitulo">PRESTAÇÃO DE CONTAS</p>
+          <small id="expDatasTexto"></small>
+        </div>
+      </div>
+
+      <div class="export-totals">
+        <div>
+          <span>ARRECADADO</span>
+          <strong style="color: var(--exp-green);" id="expArrecadado">R$ 0,00</strong>
+        </div>
+        <div>
+          <span>GASTO MÊS</span>
+          <strong style="color: var(--exp-red);" id="expGasto">R$ 600,00</strong>
+        </div>
+        <div>
+          <span>SALDO MÊS</span>
+          <strong style="color: var(--exp-gold);" id="expSaldoMes">R$ 0,00</strong>
+        </div>
+        <div>
+          <span>TOTAL CAIXA</span>
+          <strong style="color: var(--exp-gold);" id="expCaixaTotal">R$ 0,00</strong>
+        </div>
+      </div>
+
+      <div class="export-cols">
+        <div>
+          <h4>MENSALISTAS (R$ <span id="expValMensal">40</span>)</h4>
+          <ul class="export-list" id="expListaMensalistas"></ul>
+        </div>
+        <div>
+          <h4>AVULSOS & DESPESAS</h4>
+          <ul class="export-list" id="expListaAvulsos"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      onSnapshot,
+      setDoc,
+      getDoc,
+      collection,
+      getDocs
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAjZjYXFmnbSNZV5ezUzXF8Tg8HiZ7pZZY",
+      authDomain: "rachadasantigas-79168.firebaseapp.com",
+      projectId: "rachadasantigas-79168",
+      storageBucket: "rachadasantigas-79168.firebasestorage.app",
+      messagingSenderId: "864616096949",
+      appId: "1:864616096949:web:90046240ee6e4dc4c8cafc"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let isAdmin = false;
+    let unsubscribeMes = null;
+    let dadosMesAtual = null;
+    let saldoAnteriorAcumulado = 0;
+    let itemEmEdicao = null;
+
+    function normUpper(txt) {
+      return (txt || '').trim().toUpperCase();
+    }
+
+    // =========================================================================
+    // TEMA CLARO / ESCURO
+    // =========================================================================
+    function carregarTema() {
+      const temaSalvo = localStorage.getItem('racha_theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', temaSalvo);
+      document.getElementById('themeToggle').textContent = temaSalvo === 'dark' ? '☀️' : '🌙';
+    }
+
+    window.alternarTema = function () {
+      const atual = document.documentElement.getAttribute('data-theme');
+      const novo = atual === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', novo);
+      localStorage.setItem('racha_theme', novo);
+      document.getElementById('themeToggle').textContent = novo === 'dark' ? '☀️' : '🌙';
+      if (dadosMesAtual) renderizarTudo(getMesAtualKey(), dadosMesAtual);
+    };
+
+    // =========================================================================
+    // AUTENTICAÇÃO (ADMIN vs CONSULTA)
+    // =========================================================================
+    window.abrirOuSairAuth = async function () {
+      if (isAdmin) {
+        if (confirm('Sair do modo organizador?')) {
+          await signOut(auth);
+        }
+      } else {
+        document.getElementById('loginModal').classList.add('open');
+      }
+    };
+
+    window.fecharLoginModal = function () {
+      document.getElementById('loginModal').classList.remove('open');
+    };
+
+    window.fazerLogin = async function (e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      const senha = document.getElementById('loginSenha').value;
+      const btn = document.getElementById('btnEntrarLogin');
+      btn.disabled = true;
+      btn.textContent = 'Entrando...';
+
+      try {
+        await signInWithEmailAndPassword(auth, email, senha);
+        document.getElementById('loginSenha').value = '';
+        fecharLoginModal();
+      } catch (err) {
+        alert('Falha no login: verifique e-mail e senha.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Entrar';
+      }
+    };
+
+    onAuthStateChanged(auth, async (user) => {
+      isAdmin = !!user;
+      document.body.classList.toggle('is-admin', isAdmin);
+      document.getElementById('modeBadge').textContent = isAdmin ? 'ORGANIZADOR' : 'CONSULTA';
+      document.getElementById('authBtn').textContent = isAdmin ? '🔓' : '🔐';
+      document.getElementById('authBtn').title = isAdmin ? 'Sair do modo organizador' : 'Entrar como organizador';
+
+      if (dadosMesAtual) {
+        await atualizarCaixaAnterior(getMesAtualKey());
+        renderizarTudo(getMesAtualKey(), dadosMesAtual);
+      }
+    });
+
+    // =========================================================================
+    // CÁLCULO DE CAIXA DE MESES ANTERIORES
+    // =========================================================================
+    function calcularBalancoDoDocumento(docData) {
+      const cfg = docData.config || { custoCampo: 600, valorMensal: 40, valorAvulso: 8 };
+      const mensalistas = docData.mensalistas || [];
+      const avulsos = docData.avulsos || [];
+      const despesas = docData.despesas || [];
+
+      const pagosCount = mensalistas.filter(m => m.pago).length;
+      const totalMensalistas = pagosCount * (Number(cfg.valorMensal) || 0);
+      const totalAvulsos = avulsos.reduce((acc, a) => acc + (Number(a.valor) || 0), 0);
+      const arrecadado = totalMensalistas + totalAvulsos;
+
+      const totalExtras = despesas.reduce((acc, d) => acc + (Number(d.valor) || 0), 0);
+      const gastoTotal = (Number(cfg.custoCampo) || 0) + totalExtras;
+
+      return arrecadado - gastoTotal;
+    }
+
+    async function atualizarCaixaAnterior(mesAtualKey) {
+      try {
+        const snapTodos = await getDocs(collection(db, 'meses'));
+        let somaAnterior = 0;
+
+        snapTodos.forEach((docSnap) => {
+          if (docSnap.id < mesAtualKey) {
+            somaAnterior += calcularBalancoDoDocumento(docSnap.data());
+          }
+        });
+
+        saldoAnteriorAcumulado = somaAnterior;
+      } catch (e) {
+        saldoAnteriorAcumulado = 0;
+      }
+    }
+
+    // =========================================================================
+    // DATAS E FIRESTORE
+    // =========================================================================
+    function getMesAtualKey() {
+      return document.getElementById('monthPicker').value;
+    }
+
+    function getMesAnteriorKey(mesKey) {
+      const [ano, mes] = mesKey.split('-').map(Number);
+      const dt = new Date(ano, mes - 2, 1);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function somarDias(isoDate, dias) {
+      const [y, m, d] = isoDate.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      dt.setDate(dt.getDate() + dias);
+      const yyyy = dt.getFullYear();
+      const mm = String(dt.getMonth() + 1).padStart(2, '0');
+      const dd = String(dt.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function gerar4SabadosAPartirDe(primeiraDataIso) {
+      return [
+        primeiraDataIso,
+        somarDias(primeiraDataIso, 7),
+        somarDias(primeiraDataIso, 14),
+        somarDias(primeiraDataIso, 21)
+      ];
+    }
+
+    function encontrarPrimeiroSabadoDoMes(anoMes) {
+      const [ano, mes] = anoMes.split('-').map(Number);
+      const data = new Date(ano, mes - 1, 1);
+      while (data.getDay() !== 6) {
+        data.setDate(data.getDate() + 1);
+      }
+      const yyyy = data.getFullYear();
+      const mm = String(data.getMonth() + 1).padStart(2, '0');
+      const dd = String(data.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    async function criarMesPadraoSeAdmin(mesKey) {
+      if (!isAdmin) return null;
+
+      const mesAnterior = getMesAnteriorKey(mesKey);
+      const snapAnterior = await getDoc(doc(db, 'meses', mesAnterior));
+      let listaBase = [];
+
+      if (snapAnterior.exists() && Array.isArray(snapAnterior.data().mensalistas)) {
+        listaBase = snapAnterior.data().mensalistas.map(m => ({
+          id: crypto.randomUUID(),
+          nome: normUpper(m.nome),
+          pago: false
+        }));
+      }
+
+      const novoMes = {
+        config: {
+          custoCampo: 600,
+          valorMensal: 40,
+          valorAvulso: 8,
+          limiteFixos: 15
+        },
+        sabados: gerar4SabadosAPartirDe(encontrarPrimeiroSabadoDoMes(mesKey)),
+        mensalistas: listaBase,
+        avulsos: [],
+        despesas: []
+      };
+
+      await setDoc(doc(db, 'meses', mesKey), novoMes);
+      return novoMes;
+    }
+
+    function assinarMes(mesKey) {
+      if (unsubscribeMes) unsubscribeMes();
+
+      const ref = doc(db, 'meses', mesKey);
+      unsubscribeMes = onSnapshot(ref, async (snap) => {
+        await atualizarCaixaAnterior(mesKey);
+
+        if (snap.exists()) {
+          dadosMesAtual = snap.data();
+          if (!Array.isArray(dadosMesAtual.despesas)) dadosMesAtual.despesas = [];
+          if (!Array.isArray(dadosMesAtual.avulsos)) dadosMesAtual.avulsos = [];
+          renderizarTudo(mesKey, dadosMesAtual);
+        } else {
+          if (isAdmin) {
+            await criarMesPadraoSeAdmin(mesKey);
+          } else {
+            dadosMesAtual = {
+              config: { custoCampo: 600, valorMensal: 40, valorAvulso: 8, limiteFixos: 15 },
+              sabados: gerar4SabadosAPartirDe(encontrarPrimeiroSabadoDoMes(mesKey)),
+              mensalistas: [],
+              avulsos: [],
+              despesas: []
+            };
+            renderizarTudo(mesKey, dadosMesAtual);
+          }
+        }
+      });
+    }
+
+    async function salvarMesFirestore(mesKey, dados) {
+      if (!isAdmin) return;
+      await setDoc(doc(db, 'meses', mesKey), dados);
+    }
+
+    // =========================================================================
+    // AÇÕES DO ORGANIZADOR
+    // =========================================================================
+    window.atualizarConfig = async function () {
+      if (!isAdmin || !dadosMesAtual) return;
+      dadosMesAtual.config.custoCampo = parseFloat(document.getElementById('cfgCustoCampo').value) || 0;
+      dadosMesAtual.config.valorMensal = parseFloat(document.getElementById('cfgValorMensal').value) || 0;
+      dadosMesAtual.config.valorAvulso = parseFloat(document.getElementById('cfgValorAvulso').value) || 0;
+      dadosMesAtual.config.limiteFixos = parseInt(document.getElementById('cfgLimiteFixos').value) || 15;
+      await salvarMesFirestore(getMesAtualKey(), dadosMesAtual);
+    };
+
+    window.resetarSabadosAutomaticos = async function () {
+      if (!isAdmin || !dadosMesAtual) return;
+      const mesKey = getMesAtualKey();
+      dadosMesAtual.sabados = gerar4SabadosAPartirDe(encontrarPrimeiroSabadoDoMes(mesKey));
+      await salvarMesFirestore(mesKey, dadosMesAtual);
+    };
+
+    window.alterarDataSabado = async function (index, novaData) {
+      if (!isAdmin || !dadosMesAtual || !novaData) return;
+      if (index === 0) {
+        dadosMesAtual.sabados = gerar4SabadosAPartirDe(novaData);
+      } else {
+        dadosMesAtual.sabados[index] = novaData;
+      }
+      await salvarMesFirestore(getMesAtualKey(), dadosMesAtual);
+    };
+
+    window.adicionarMensalista = async function (e) {
+      e.preventDefault();
+      if (!isAdmin || !dadosMesAtual) return;
+      const input = document.getElementById('novoMensalistaNome');
+      const nome = normUpper(input.value);
+      if (!nome) return;
+
+      if (dadosMesAtual.mensalistas.length >= dadosMesAtual.config.limiteFixos) {
+        alert(`Limite de ${dadosMesAtual.config.limiteFixos} mensalistas atingido!`);
+        return;
+      }
+
+      dadosMesAtual.mensalistas.push({
+        id: crypto.randomUUID(),
+        nome,
+        pago: false
+      });
+
+      input.value = '';
+      await salvarMesFirestore(getMesAtualKey(), dadosMesAtual);
+    };
+
+    window.togglePagamentoMensalista = async function (id) {
+      if (!isAdmin || !dadosMesAtual) return;
+      const jogador = dadosMesAtual.mensalistas.find(m => m.id === id);
+      if (!jogador) return;
+      jogador.pago = !jogador.pago;
+      await salvarMesFirestore(getMesAtualKey(), dadosMesAtual);
+    };
+
+    window.editarMensalista = async function (id) {
+      if (!isAdmin || !dadosMesAtual) return;
+      const jogador = dadosMesAtual.mensalistas.find(m => m.id === id);
+      if (!jogador) return;
+      const novoNome = prompt('EDITAR NOME DO JOGADOR:', jogador.nome);
+      if (novoNome && normUpper(novoNome) !== '') {
+        jogador.nome = normUpper(novoNome);
+        await salvarMesFirestore(getMesAtualKey(), dadosMesAtual);
+      }
+    };
+
+    window.excluirMensalista = async function (id) {
+      if (!isAdmin || !dadosMesAtual) return;
+      if (!confirm('Remover este jogador da lista fixa?')) return;
+      dadosMesAtual.mensalistas = dadosMesAtual.mensalistas.filter(m => m.id !== id);
+      await salvarMesFirestore(getMesAtualKey(), dadosMesAtual);
+    };
+
+    window.adicionarAvulso = async function (e) {
+      e.preventDefault();
+      if (!isAdmin || !dadosMesAtual) return;
+      const nomeInput = document.getElementById('novoAvulsoNome');
+      const dataSelect = document.getElementById('novoAvulsoData');
+      const nome = normUpper(nomeInput.value);
+      if (!nome) return;
+
+      dadosMesAtual.avulsos.push({
+        id: crypto.randomUUID(),
+        nome,
+        data: dataSelect.value,
+        valor: Number(dadosMesAtual.config.valorAvulso) || 0
+      });
+
+      nomeInput.value = '';
+      await salvarMesFirestore(getMesAtualKey(), dadosMesAtual);
+    };
+
+    window.excluirAvulso = async function (id) {
+      if (!isAdmin || !dadosMesAtual) return;
+      dadosMesAtual.avulsos = dadosMesAtual.avulsos.filter(a => a.id !== id);
+      await salvarMesFirestore(getMesAtualKey(), dadosMesAtual);
+    };
+
+    window.adicionarDespesa = async function (e) {
+      e.preventDefault();
+      if (!isAdmin || !dadosMesAtual) return;
+      const descInput = document.getElementById('novaDespesaDesc');
+      const valorInput = document.getElementById('novaDespesaValor');
+      const descricao = normUpper(descInput.value);
+      const valor = parseFloat(valorInput.value);
+
+      if (!descricao || isNaN(valor) || valor <= 0) return;
+
+      if (!Array.isArray(dadosMesAtual.despesas)) dadosMesAtual.despesas = [];
+      dadosMesAtual.despesas.push({
+        id: crypto.randomUUID(),
+        descricao,
+        valor
+      });
+
+      descInput.value = '';
+      valorInput.value = '';
+      await salvarMesFirestore(getMesAtualKey(), dadosMesAtual);
+    };
+
+    window.excluirDespesa = async function (id) {
+      if (!isAdmin || !dadosMesAtual) return;
+      dadosMesAtual.despesas = (dadosMesAtual.despesas || []).filter(d => d.id !== id);
+      await salvarMesFirestore(getMesAtualKey(), dadosMesAtual);
+    };
+
+    // Modal de Edição Completa (Avulso / Despesa)
+    window.abrirModalEdicao = function (tipo, id) {
+      if (!isAdmin || !dadosMesAtual) return;
+
+      const selectData = document.getElementById('editSelectData');
+      selectData.innerHTML = '';
+      (dadosMesAtual.sabados || []).forEach((dataIso, idx) => {
+        const opt = document.createElement('option');
+        opt.value = dataIso;
+        opt.textContent = `${idx + 1}º SÁBADO (${formatarDataBR(dataIso)})`;
+        selectData.appendChild(opt);
+      });
+
+      if (tipo === 'avulso') {
+        const avulso = (dadosMesAtual.avulsos || []).find(a => a.id === id);
+        if (!avulso) return;
+
+        itemEmEdicao = { tipo: 'avulso', id };
+        document.getElementById('editModalTitle').textContent = '✏️ EDITAR AVULSO';
+        document.getElementById('editLabelNome').textContent = 'NOME DO AVULSO';
+        document.getElementById('editInputNome').value = normUpper(avulso.nome);
+        document.getElementById('editCampoDataWrap').style.display = 'block';
+        if (avulso.data && ![...selectData.options].some(o => o.value === avulso.data)) {
+          const extraOpt = document.createElement('option');
+          extraOpt.value = avulso.data;
+          extraOpt.textContent = `DATA (${formatarDataBR(avulso.data)})`;
+          selectData.appendChild(extraOpt);
+        }
+        selectData.value = avulso.data || (dadosMesAtual.sabados?.[0] || '');
+        document.getElementById('editInputValor').value = Number(avulso.valor) || 0;
+      } else if (tipo === 'despesa') {
+        const despesa = (dadosMesAtual.despesas || []).find(d => d.id === id);
+        if (!despesa) return;
+
+        itemEmEdicao = { tipo: 'despesa', id };
+        document.getElementById('editModalTitle').textContent = '✏️ EDITAR DESPESA';
+        document.getElementById('editLabelNome').textContent = 'DESCRIÇÃO DA DESPESA';
+        document.getElementById('editInputNome').value = normUpper(despesa.descricao);
+        document.getElementById('editCampoDataWrap').style.display = 'none';
+        document.getElementById('editInputValor').value = Number(despesa.valor) || 0;
+      }
+
+      document.getElementById('editModal').classList.add('open');
+    };
+
+    window.fecharEditModal = function () {
+      itemEmEdicao = null;
+      document.getElementById('editModal').classList.remove('open');
+    };
+
+    window.salvarEdicaoModal = async function (e) {
+      e.preventDefault();
+      if (!isAdmin || !dadosMesAtual || !itemEmEdicao) return;
+
+      const nomeOuDesc = normUpper(document.getElementById('editInputNome').value);
+      const valor = parseFloat(document.getElementById('editInputValor').value);
+      const dataSelecionada = document.getElementById('editSelectData').value;
+
+      if (!nomeOuDesc || isNaN(valor) || valor < 0) return;
+
+      if (itemEmEdicao.tipo === 'avulso') {
+        const avulso = (dadosMesAtual.avulsos || []).find(a => a.id === itemEmEdicao.id);
+        if (avulso) {
+          avulso.nome = nomeOuDesc;
+          avulso.data = dataSelecionada;
+          avulso.valor = valor;
+        }
+      } else if (itemEmEdicao.tipo === 'despesa') {
+        const despesa = (dadosMesAtual.despesas || []).find(d => d.id === itemEmEdicao.id);
+        if (despesa) {
+          despesa.descricao = nomeOuDesc;
+          despesa.valor = valor;
+        }
+      }
+
+      fecharEditModal();
+      await salvarMesFirestore(getMesAtualKey(), dadosMesAtual);
+    };
+
+    // =========================================================================
+    // RENDERIZAÇÃO
+    // =========================================================================
+    function formatarMoeda(valor) {
+      return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function formatarDataBR(iso) {
+      if (!iso) return '--/--';
+      const [, m, d] = iso.split('-');
+      return `${d}/${m}`;
+    }
+
+    function renderizarTudo(mesKey, mes) {
+      const cfg = mes.config || { custoCampo: 600, valorMensal: 40, valorAvulso: 8, limiteFixos: 15 };
+
+      document.getElementById('cfgCustoCampo').value = cfg.custoCampo;
+      document.getElementById('cfgValorMensal').value = cfg.valorMensal;
+      document.getElementById('cfgValorAvulso').value = cfg.valorAvulso;
+      document.getElementById('cfgLimiteFixos').value = cfg.limiteFixos;
+      document.getElementById('maxFixosLabel').textContent = cfg.limiteFixos;
+
+      const datesContainer = document.getElementById('datesContainer');
+      const selectAvulso = document.getElementById('novoAvulsoData');
+      datesContainer.innerHTML = '';
+      selectAvulso.innerHTML = '';
+
+      (mes.sabados || []).forEach((dataIso, idx) => {
+        const box = document.createElement('div');
+        box.className = `date-box ${idx === 0 ? 'primary-date' : ''}`;
+        box.innerHTML = `
+          <label>${idx + 1}º Sábado ${idx === 0 ? '(Base)' : ''}</label>
+          <input type="date" value="${dataIso}" onchange="alterarDataSabado(${idx}, this.value)" />
+        `;
+        datesContainer.appendChild(box);
+
+        const opt = document.createElement('option');
+        opt.value = dataIso;
+        opt.textContent = `${idx + 1}º Sáb (${formatarDataBR(dataIso)})`;
+        selectAvulso.appendChild(opt);
+      });
+
+      // Lista de Mensalistas
+      const listaM = document.getElementById('listaMensalistas');
+      listaM.innerHTML = '';
+      const mensalistas = mes.mensalistas || [];
+      document.getElementById('countFixos').textContent = mensalistas.length;
+
+      mensalistas.forEach((m, index) => {
+        const div = document.createElement('div');
+        div.className = 'player-item';
+        div.innerHTML = `
+          <div class="player-info">
+            <span class="player-num">${index + 1}.</span>
+            <span class="player-name">${normUpper(m.nome)}</span>
+          </div>
+          <div class="player-actions">
+            <span class="badge-status ${m.pago ? 'status-pago' : 'status-pendente'}" ${isAdmin ? `onclick="togglePagamentoMensalista('${m.id}')"` : ''}>
+              ${m.pago ? 'PAGO' : 'PEND.'}
+            </span>
+            <button class="btn btn-outline btn-icon admin-only" onclick="editarMensalista('${m.id}')" title="Editar">✏️</button>
+            <button class="btn btn-danger admin-only" onclick="excluirMensalista('${m.id}')" title="Excluir">🗑️</button>
+          </div>
+        `;
+        listaM.appendChild(div);
+      });
+
+      // Lista de Avulsos
+      const listaA = document.getElementById('listaAvulsos');
+      listaA.innerHTML = '';
+      const avulsos = mes.avulsos || [];
+
+      avulsos.forEach(a => {
+        const div = document.createElement('div');
+        div.className = 'player-item';
+        div.innerHTML = `
+          <div class="player-info">
+            <div>
+              <span class="player-name">${normUpper(a.nome)}</span>
+              <span class="player-sub">SÁBADO ${formatarDataBR(a.data)} • <strong style="color: var(--green);">${formatarMoeda(a.valor)}</strong></span>
+            </div>
+          </div>
+          <div class="player-actions admin-only">
+            <button class="btn btn-outline btn-icon" onclick="abrirModalEdicao('avulso', '${a.id}')" title="Editar">✏️</button>
+            <button class="btn btn-danger" onclick="excluirAvulso('${a.id}')" title="Excluir">🗑️</button>
+          </div>
+        `;
+        listaA.appendChild(div);
+      });
+
+      // Lista de Despesas
+      const listaD = document.getElementById('listaDespesas');
+      listaD.innerHTML = '';
+      const despesas = mes.despesas || [];
+      const custoCampo = Number(cfg.custoCampo) || 0;
+
+      const campoItem = document.createElement('div');
+      campoItem.className = 'player-item';
+      campoItem.innerHTML = `
+        <div class="player-info">
+          <div>
+            <span class="player-name">ALUGUEL DO CAMPO (FIXO)</span>
+            <span class="player-sub">DESPESA MENSAL • <strong style="color: var(--danger);">${formatarMoeda(custoCampo)}</strong></span>
+          </div>
+        </div>
+      `;
+      listaD.appendChild(campoItem);
+
+      despesas.forEach(d => {
+        const div = document.createElement('div');
+        div.className = 'player-item';
+        div.innerHTML = `
+          <div class="player-info">
+            <div>
+              <span class="player-name">${normUpper(d.descricao)}</span>
+              <span class="player-sub">DESPESA EXTRA • <strong style="color: var(--danger);">${formatarMoeda(d.valor)}</strong></span>
+            </div>
+          </div>
+          <div class="player-actions admin-only">
+            <button class="btn btn-outline btn-icon" onclick="abrirModalEdicao('despesa', '${d.id}')" title="Editar">✏️</button>
+            <button class="btn btn-danger" onclick="excluirDespesa('${d.id}')" title="Excluir">🗑️</button>
+          </div>
+        `;
+        listaD.appendChild(div);
+      });
+
+      // Cálculos Detalhados
+      const pagosCount = mensalistas.filter(m => m.pago).length;
+      const totalMensalistas = pagosCount * (Number(cfg.valorMensal) || 0);
+      const totalAvulsos = avulsos.reduce((acc, item) => acc + (Number(item.valor) || 0), 0);
+      const totalArrecadado = totalMensalistas + totalAvulsos;
+
+      const totalExtras = despesas.reduce((acc, item) => acc + (Number(item.valor) || 0), 0);
+      const totalGastoMes = custoCampo + totalExtras;
+
+      const saldoMes = totalArrecadado - totalGastoMes;
+      const caixaTotal = saldoAnteriorAcumulado + saldoMes;
+
+      document.getElementById('resArrecadado').textContent = formatarMoeda(totalArrecadado);
+      document.getElementById('resDetalheEntrada').textContent = `Fixos (${pagosCount}): ${formatarMoeda(totalMensalistas)} • Avulsos: ${formatarMoeda(totalAvulsos)}`;
+
+      document.getElementById('resGastoTotal').textContent = formatarMoeda(totalGastoMes);
+      document.getElementById('resDetalheSaida').textContent = `Campo: ${formatarMoeda(custoCampo)} • Extras: ${formatarMoeda(totalExtras)}`;
+
+      document.getElementById('resSaldoMes').textContent = formatarMoeda(saldoMes);
+      const cardSaldoMes = document.getElementById('cardSaldoMes');
+      const resStatusMes = document.getElementById('resStatusMes');
+      if (saldoMes >= 0) {
+        cardSaldoMes.style.borderLeftColor = 'var(--green)';
+        resStatusMes.textContent = saldoMes > 0 ? `Sobra do mês: ${formatarMoeda(saldoMes)}` : 'Contas do mês fechadas';
+      } else {
+        cardSaldoMes.style.borderLeftColor = 'var(--danger)';
+        resStatusMes.textContent = `Déficit do mês: ${formatarMoeda(saldoMes)}`;
+      }
+
+      document.getElementById('resCaixaAnterior').textContent = formatarMoeda(saldoAnteriorAcumulado);
+      document.getElementById('resCaixaTotal').textContent = formatarMoeda(caixaTotal);
+
+      atualizarDadosExportacao(mesKey, mes, totalArrecadado, totalGastoMes, saldoMes, caixaTotal);
+    }
+
+    function atualizarDadosExportacao(mesKey, mes, totalArrecadado, totalGastoMes, saldoMes, caixaTotal) {
+      const [ano, m] = mesKey.split('-');
+      const nomesMeses = ['JANEIRO', 'FEVEREIRO', 'MARÇO', 'ABRIL', 'MAIO', 'JUNHO', 'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO'];
+      document.getElementById('expMesTitulo').textContent = `PRESTAÇÃO DE CONTAS • ${nomesMeses[parseInt(m) - 1]}/${ano}`;
+
+      const datasTexto = (mes.sabados || []).map(d => formatarDataBR(d)).join(' • ');
+      document.getElementById('expDatasTexto').textContent = `Sábados: ${datasTexto}`;
+
+      document.getElementById('expArrecadado').textContent = formatarMoeda(totalArrecadado);
+      document.getElementById('expGasto').textContent = formatarMoeda(totalGastoMes);
+      document.getElementById('expSaldoMes').textContent = formatarMoeda(saldoMes);
+      document.getElementById('expCaixaTotal').textContent = formatarMoeda(caixaTotal);
+      document.getElementById('expValMensal').textContent = mes.config?.valorMensal || 40;
+
+      const temaAtual = document.documentElement.getAttribute('data-theme');
+      const corPago = temaAtual === 'dark' ? '#8ce05a' : '#2d6a0d';
+      const corPend = temaAtual === 'dark' ? '#fca5a5' : '#b91c1c';
+
+      const mensalistas = mes.mensalistas || [];
+      const avulsos = mes.avulsos || [];
+      const despesas = mes.despesas || [];
+      const custoCampo = Number(mes.config?.custoCampo) || 0;
+
+      const ulM = document.getElementById('expListaMensalistas');
+      ulM.innerHTML = mensalistas.map((j, idx) => `
+        <li>
+          <span>${idx + 1}. ${normUpper(j.nome)}</span>
+          <strong style="color: ${j.pago ? corPago : corPend}">${j.pago ? 'PAGO' : 'PEND.'}</strong>
+        </li>
+      `).join('');
+
+      const ulA = document.getElementById('expListaAvulsos');
+      const itensDireita = [
+        ...avulsos.map(a => `
+          <li>
+            <span>AVULSO: ${normUpper(a.nome)} (${formatarDataBR(a.data)})</span>
+            <strong style="color: ${corPago}">+${formatarMoeda(a.valor)}</strong>
+          </li>
+        `),
+        `<li>
+          <span>ALUGUEL DO CAMPO (FIXO)</span>
+          <strong style="color: ${corPend}">-${formatarMoeda(custoCampo)}</strong>
+        </li>`,
+        ...despesas.map(d => `
+          <li>
+            <span>${normUpper(d.descricao)}</span>
+            <strong style="color: ${corPend}">-${formatarMoeda(d.valor)}</strong>
+          </li>
+        `)
+      ];
+
+      ulA.innerHTML = itensDireita.join('');
+    }
+
+    // =========================================================================
+    // EXPORTAR PARA PNG (Exclusivo Organizador)
+    // =========================================================================
+    window.exportarPNG = async function () {
+      if (!isAdmin) return;
+      const btn = document.getElementById('btnExportar');
+      const origem = document.getElementById('export-area');
+      const mesKey = getMesAtualKey();
+      const temaAtual = document.documentElement.getAttribute('data-theme');
+
+      btn.disabled = true;
+      btn.textContent = '⏳ Gerando...';
+
+      const stage = document.createElement('div');
+      stage.style.position = 'fixed';
+      stage.style.left = '-10000px';
+      stage.style.top = '0';
+      stage.style.width = '680px';
+      stage.style.padding = '20px';
+      stage.style.background = temaAtual === 'dark' ? '#0e1722' : '#f1f5f9';
+
+      const clone = origem.cloneNode(true);
+      clone.style.width = '640px';
+      stage.appendChild(clone);
+      document.body.appendChild(stage);
+
+      const cloneImg = clone.querySelector('img');
+      if (cloneImg && !cloneImg.complete) {
+        await new Promise(resolve => {
+          cloneImg.onload = resolve;
+          cloneImg.onerror = resolve;
+        });
+      }
+
+      try {
+        const canvas = await html2canvas(clone, {
+          backgroundColor: temaAtual === 'dark' ? '#0e1722' : '#f1f5f9',
+          scale: 2,
+          useCORS: true,
+          windowWidth: 680
+        });
+
+        const link = document.createElement('a');
+        link.download = `Prestacao_Racha_${mesKey}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      } catch (err) {
+        alert('Não foi possível gerar o PNG: ' + err.message);
+      } finally {
+        document.body.removeChild(stage);
+        btn.disabled = false;
+        btn.textContent = '📸 Salvar PNG';
+      }
+    };
+
+    // Inicialização
+    window.addEventListener('DOMContentLoaded', () => {
+      carregarTema();
+      const hoje = new Date();
+      const mesAtual = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}`;
+      const picker = document.getElementById('monthPicker');
+      picker.value = mesAtual;
+      picker.addEventListener('change', () => assinarMes(getMesAtualKey()));
+      assinarMes(mesAtual);
+    });
+  </script>
+</body>
+</html>
