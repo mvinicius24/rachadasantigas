@@ -740,7 +740,7 @@
         </div>
         <div class="param-box">
           <label>Vagas Fixas</label>
-          <input type="number" id="cfgLimiteFixos" value="15" onchange="atualizarConfig()" />
+          <input type="number" id="cfgLimiteFixos" value="18" onchange="atualizarConfig()" />
         </div>
       </div>
 
@@ -791,7 +791,7 @@
       <!-- Mensalistas -->
       <div class="card">
         <div class="card-header">
-          <h2>🛡️ Mensalistas (<span id="countFixos">0</span>/<span id="maxFixosLabel">15</span>)</h2>
+          <h2>🛡️ Mensalistas (<span id="countFixos">0</span>/<span id="maxFixosLabel">18</span>)</h2>
         </div>
 
         <form class="form-stack admin-only" onsubmit="adicionarMensalista(event)">
@@ -1670,14 +1670,17 @@
     };
 
     // Inicialização
+        // Inicialização
     window.addEventListener('DOMContentLoaded', () => {
       carregarTema();
-      const hoje = new Date();
-      const mesAtual = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}`;
+      const mesInicial = '2027-01'; // Define Janeiro de 2027 como padrão
       const picker = document.getElementById('monthPicker');
-      picker.value = mesAtual;
+      
+      picker.min = '2027-01'; // (Opcional) Bloqueia a seleção de meses anteriores a Jan/2027
+      picker.value = mesInicial;
+      
       picker.addEventListener('change', () => assinarMes(getMesAtualKey()));
-      assinarMes(mesAtual);
+      assinarMes(mesInicial);
     });
   </script>
     <script>
