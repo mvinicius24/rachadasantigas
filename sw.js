@@ -1,4 +1,4 @@
-const CACHE_NAME = 'racha-antigas-v1';
+const CACHE_NAME = 'racha-antigas-v2';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
