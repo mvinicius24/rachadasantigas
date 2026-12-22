@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Racha das Antigas - Controle Financeiro</title>
-    <link rel="manifest" href="manifest.json" />
+  <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0e1722" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -94,6 +94,19 @@
 
     body:not(.is-admin) .admin-only {
       display: none !important;
+    }
+
+    /* Parâmetros & Sábados iniciam escondidos mesmo no modo admin */
+    #paramsCard {
+      display: none;
+    }
+    body.is-admin.params-open #paramsCard {
+      display: block;
+    }
+    #paramsToggleBtn.active {
+      border-color: var(--gold);
+      color: var(--gold-text);
+      background: rgba(212, 175, 55, 0.14);
     }
 
     /* Header Responsivo */
@@ -584,12 +597,12 @@
       position: fixed;
       left: -10000px;
       top: 0;
-      width: 640px;
+      width: 680px;
       pointer-events: none;
     }
 
     #export-area {
-      width: 640px;
+      width: 680px;
       background: var(--exp-bg);
       border: 3px solid #d4af37;
       border-radius: 14px;
@@ -667,6 +680,13 @@
       grid-template-columns: 1fr 1fr;
       gap: 20px;
       font-size: 0.84rem;
+      align-items: start;
+    }
+
+    .export-right-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
     }
 
     .export-cols h4 {
@@ -675,6 +695,16 @@
       font-size: 0.95rem;
       border-bottom: 1px solid var(--exp-border);
       padding-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .export-subtotal {
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.3px;
     }
 
     .export-list {
@@ -684,8 +714,15 @@
     .export-list li {
       display: flex;
       justify-content: space-between;
+      gap: 8px;
       padding: 5px 0;
       border-bottom: 1px dashed var(--exp-border);
+    }
+
+    .export-empty {
+      color: var(--exp-muted);
+      font-style: italic;
+      justify-content: center !important;
     }
   </style>
 </head>
@@ -703,6 +740,7 @@
 
       <div class="header-top-actions">
         <span class="mode-pill" id="modeBadge">CONSULTA</span>
+        <button class="btn btn-outline btn-icon admin-only" id="paramsToggleBtn" onclick="alternarParametros()" title="Mostrar/Ocultar Parâmetros & Sábados" aria-expanded="false">⚙️</button>
         <button class="btn btn-outline btn-icon" id="authBtn" onclick="abrirOuSairAuth()" title="Acesso Organizador">🔐</button>
         <button class="btn btn-outline btn-icon" id="themeToggle" onclick="alternarTema()" title="Alternar Tema">☀️</button>
       </div>
@@ -716,8 +754,8 @@
 
   <div class="container">
 
-    <!-- Configurações e Datas (Exclusivo Organizador) -->
-    <div class="card admin-only">
+    <!-- Configurações e Datas (Exclusivo Organizador, inicia oculto) -->
+    <div class="card admin-only" id="paramsCard">
       <div class="card-header">
         <h2>📅 Parâmetros & Sábados</h2>
         <button class="btn btn-outline" style="padding: 6px 10px; min-height: 34px; font-size: 0.8rem;" onclick="resetarSabadosAutomaticos()">
@@ -926,9 +964,21 @@
           <h4>MENSALISTAS (R$ <span id="expValMensal">40</span>)</h4>
           <ul class="export-list" id="expListaMensalistas"></ul>
         </div>
-        <div>
-          <h4>AVULSOS & DESPESAS</h4>
-          <ul class="export-list" id="expListaAvulsos"></ul>
+        <div class="export-right-stack">
+          <div>
+            <h4>
+              <span>AVULSOS (LUCRO)</span>
+              <span class="export-subtotal" style="color: var(--exp-green);" id="expSubtotalAvulsos">+R$ 0,00</span>
+            </h4>
+            <ul class="export-list" id="expListaAvulsos"></ul>
+          </div>
+          <div>
+            <h4>
+              <span>DESPESAS</span>
+              <span class="export-subtotal" style="color: var(--exp-red);" id="expSubtotalDespesas">-R$ 0,00</span>
+            </h4>
+            <ul class="export-list" id="expListaDespesas"></ul>
+          </div>
         </div>
       </div>
     </div>
@@ -966,6 +1016,7 @@
     const db = getFirestore(app);
 
     let isAdmin = false;
+    let paramsAbertos = false; // Inicia sempre escondido
     let unsubscribeMes = null;
     let dadosMesAtual = null;
     let saldoAnteriorAcumulado = 0;
@@ -974,6 +1025,25 @@
     function normUpper(txt) {
       return (txt || '').trim().toUpperCase();
     }
+
+    // =========================================================================
+    // PARÂMETROS & SÁBADOS (TOGGLE NO HEADER, INICIA ESCONDIDO)
+    // =========================================================================
+    function sincronizarVisibilidadeParametros() {
+      const ativo = isAdmin && paramsAbertos;
+      document.body.classList.toggle('params-open', ativo);
+      const btn = document.getElementById('paramsToggleBtn');
+      if (btn) {
+        btn.classList.toggle('active', ativo);
+        btn.setAttribute('aria-expanded', String(ativo));
+      }
+    }
+
+    window.alternarParametros = function () {
+      if (!isAdmin) return;
+      paramsAbertos = !paramsAbertos;
+      sincronizarVisibilidadeParametros();
+    };
 
     // =========================================================================
     // TEMA CLARO / ESCURO
@@ -1032,7 +1102,9 @@
 
     onAuthStateChanged(auth, async (user) => {
       isAdmin = !!user;
+      if (!isAdmin) paramsAbertos = false; // Garante que ao sair/entrar comece escondido
       document.body.classList.toggle('is-admin', isAdmin);
+      sincronizarVisibilidadeParametros();
       document.getElementById('modeBadge').textContent = isAdmin ? 'ORGANIZADOR' : 'CONSULTA';
       document.getElementById('authBtn').textContent = isAdmin ? '🔓' : '🔐';
       document.getElementById('authBtn').title = isAdmin ? 'Sair do modo organizador' : 'Entrar como organizador';
@@ -1320,7 +1392,6 @@
       await salvarMesFirestore(getMesAtualKey(), dadosMesAtual);
     };
 
-    // Modal de Edição Completa (Avulso / Despesa)
     window.abrirModalEdicao = function (tipo, id) {
       if (!isAdmin || !dadosMesAtual) return;
 
@@ -1441,7 +1512,6 @@
         selectAvulso.appendChild(opt);
       });
 
-      // Lista de Mensalistas
       const listaM = document.getElementById('listaMensalistas');
       listaM.innerHTML = '';
       const mensalistas = mes.mensalistas || [];
@@ -1466,7 +1536,6 @@
         listaM.appendChild(div);
       });
 
-      // Lista de Avulsos
       const listaA = document.getElementById('listaAvulsos');
       listaA.innerHTML = '';
       const avulsos = mes.avulsos || [];
@@ -1489,7 +1558,6 @@
         listaA.appendChild(div);
       });
 
-      // Lista de Despesas
       const listaD = document.getElementById('listaDespesas');
       listaD.innerHTML = '';
       const despesas = mes.despesas || [];
@@ -1525,7 +1593,6 @@
         listaD.appendChild(div);
       });
 
-      // Cálculos Detalhados
       const pagosCount = mensalistas.filter(m => m.pago).length;
       const totalMensalistas = pagosCount * (Number(cfg.valorMensal) || 0);
       const totalAvulsos = avulsos.reduce((acc, item) => acc + (Number(item.valor) || 0), 0);
@@ -1584,21 +1651,33 @@
       const custoCampo = Number(mes.config?.custoCampo) || 0;
 
       const ulM = document.getElementById('expListaMensalistas');
-      ulM.innerHTML = mensalistas.map((j, idx) => `
-        <li>
-          <span>${idx + 1}. ${normUpper(j.nome)}</span>
-          <strong style="color: ${j.pago ? corPago : corPend}">${j.pago ? 'PAGO' : 'PEND.'}</strong>
-        </li>
-      `).join('');
+      ulM.innerHTML = mensalistas.length
+        ? mensalistas.map((j, idx) => `
+            <li>
+              <span>${idx + 1}. ${normUpper(j.nome)}</span>
+              <strong style="color: ${j.pago ? corPago : corPend}">${j.pago ? 'PAGO' : 'PEND.'}</strong>
+            </li>
+          `).join('')
+        : '<li class="export-empty">Nenhum mensalista</li>';
+
+      const totalAvulsos = avulsos.reduce((acc, a) => acc + (Number(a.valor) || 0), 0);
+      document.getElementById('expSubtotalAvulsos').textContent = `+${formatarMoeda(totalAvulsos)}`;
 
       const ulA = document.getElementById('expListaAvulsos');
-      const itensDireita = [
-        ...avulsos.map(a => `
-          <li>
-            <span>AVULSO: ${normUpper(a.nome)} (${formatarDataBR(a.data)})</span>
-            <strong style="color: ${corPago}">+${formatarMoeda(a.valor)}</strong>
-          </li>
-        `),
+      ulA.innerHTML = avulsos.length
+        ? avulsos.map(a => `
+            <li>
+              <span>${normUpper(a.nome)} (${formatarDataBR(a.data)})</span>
+              <strong style="color: ${corPago}">+${formatarMoeda(a.valor)}</strong>
+            </li>
+          `).join('')
+        : '<li class="export-empty">Nenhum avulso</li>';
+
+      const totalDespesas = custoCampo + despesas.reduce((acc, d) => acc + (Number(d.valor) || 0), 0);
+      document.getElementById('expSubtotalDespesas').textContent = `-${formatarMoeda(totalDespesas)}`;
+
+      const ulD = document.getElementById('expListaDespesas');
+      const itensDespesas = [
         `<li>
           <span>ALUGUEL DO CAMPO (FIXO)</span>
           <strong style="color: ${corPend}">-${formatarMoeda(custoCampo)}</strong>
@@ -1610,8 +1689,7 @@
           </li>
         `)
       ];
-
-      ulA.innerHTML = itensDireita.join('');
+      ulD.innerHTML = itensDespesas.join('');
     }
 
     // =========================================================================
@@ -1631,12 +1709,12 @@
       stage.style.position = 'fixed';
       stage.style.left = '-10000px';
       stage.style.top = '0';
-      stage.style.width = '680px';
+      stage.style.width = '720px';
       stage.style.padding = '20px';
       stage.style.background = temaAtual === 'dark' ? '#0e1722' : '#f1f5f9';
 
       const clone = origem.cloneNode(true);
-      clone.style.width = '640px';
+      clone.style.width = '680px';
       stage.appendChild(clone);
       document.body.appendChild(stage);
 
@@ -1653,7 +1731,7 @@
           backgroundColor: temaAtual === 'dark' ? '#0e1722' : '#f1f5f9',
           scale: 2,
           useCORS: true,
-          windowWidth: 680
+          windowWidth: 720
         });
 
         const link = document.createElement('a');
@@ -1669,21 +1747,20 @@
       }
     };
 
-    // Inicialização
-        // Inicialização
     window.addEventListener('DOMContentLoaded', () => {
       carregarTema();
-      const mesInicial = '2027-01'; // Define Janeiro de 2027 como padrão
+      sincronizarVisibilidadeParametros();
+      const mesInicial = '2027-01';
       const picker = document.getElementById('monthPicker');
-      
-      picker.min = '2027-01'; // (Opcional) Bloqueia a seleção de meses anteriores a Jan/2027
+
+      picker.min = '2027-01';
       picker.value = mesInicial;
-      
+
       picker.addEventListener('change', () => assinarMes(getMesAtualKey()));
       assinarMes(mesInicial);
     });
   </script>
-    <script>
+  <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
