@@ -519,6 +519,8 @@
       min-height: 32px;
       display: inline-flex;
       align-items: center;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     body.is-admin .badge-status {
@@ -718,6 +720,18 @@
       gap: 8px;
       padding: 5px 0;
       border-bottom: 1px dashed var(--exp-border);
+    }
+
+    .export-list li > span:first-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+
+    .export-list li > strong {
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .export-empty {
@@ -962,7 +976,9 @@
 
       <div class="export-cols">
         <div>
-          <h4><span>MENSALISTAS (R$ <span id="expValMensal">40</span>)</span></h4>
+          <h4>
+            <span>MENSALISTAS (R$ <span id="expValMensal">40</span>)</span>
+          </h4>
           <ul class="export-list" id="expListaMensalistas"></ul>
         </div>
         <div class="export-right-stack">
@@ -1103,7 +1119,7 @@
 
     onAuthStateChanged(auth, async (user) => {
       isAdmin = !!user;
-      if (!isAdmin) paramsAbertos = false; // Garante que ao sair/entrar comece escondido
+      if (!isAdmin) paramsAbertos = false;
       document.body.classList.toggle('is-admin', isAdmin);
       sincronizarVisibilidadeParametros();
       document.getElementById('modeBadge').textContent = isAdmin ? 'ORGANIZADOR' : 'CONSULTA';
